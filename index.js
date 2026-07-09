@@ -2,16 +2,17 @@ const lineReader = require("line-reader");
 const fs = require("fs");
 const func = require("./captchaService.js");
 
-///read text file
-const delay = 0;
+// Yahan const ko let mein tabdeel kar diya gaya hai taake error na aaye
+let delay = 0;
 const SITE_URL = "https://cnic.sims.pk/";
+
 lineReader.eachLine("input.txt", function (line, last) {
   var mycnic = line.trim();
   if (mycnic.length == 13) {
     try {
       delay += 1500;
       setTimeout(() => {
-        console.log(time() + "CNIC:", line);
+        console.log(time() + " CNIC:", line);
         process_url(mycnic);
       }, 1500 + delay);
     } catch (e) {
@@ -64,12 +65,14 @@ async function process_url(cnic) {
     console.error("Exception process", cnic, error);
   }
 }
+
 function write_file(message) {
   console.log("write_file:", time(), message);
   var obj_outtxt = fs.createWriteStream("output.txt", { flags: "a" });
   obj_outtxt.write(time() + " " + message + "\n");
   obj_outtxt.end();
 }
+
 function time() {
   return new Date().toISOString().slice(11, 19);
 }
