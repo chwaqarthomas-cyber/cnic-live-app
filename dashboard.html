@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CNIC Advanced Software</title>
+    <style>
+        body { margin: 0; display: flex; height: 100vh; font-family: 'Segoe UI', sans-serif; overflow: hidden; background: #f4f4f9;}
+        #app-frame { flex: 2.5; border: none; background: white; }
+        #sidebar { flex: 1; display: flex; flex-direction: column; background: #1e272e; color: #d2dae2; padding: 15px; box-shadow: -3px 0 10px rgba(0,0,0,0.2); z-index: 10;}
+        h3 { margin-top: 0; color: #0fbcf9; font-size: 18px; border-bottom: 1px solid #485460; padding-bottom: 10px;}
+        .section { margin-bottom: 20px; }
+        input { width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; border-radius: 4px; border: 1px solid #485460; background: #485460; color: white;}
+        button { padding: 10px; background: #0fbcf9; color: #1e272e; border: none; cursor: pointer; width: 100%; font-weight: bold; border-radius: 4px; margin-bottom: 10px;}
+        button:hover { background: #34e7e4; }
+        .btn-reload { background: #05c46b; color: white;}
+        .btn-reload:hover { background: #1dd1a1; }
+        /* white-space: pre-wrap; is liye lagaya hai taake processing line-by-line show ho */
+        #logs { flex: 1; background: #000; color: #0be881; padding: 10px; overflow-y: auto; font-family: monospace; font-size: 13px; border-radius: 4px; border: 1px solid #485460; white-space: pre-wrap;}
+        .log-line { margin-bottom: 4px; word-wrap: break-word; }
+    </style>
+</head>
+<body>
+    <webview id="app-frame" src="http://localhost:1122"></webview>
+    
+    <div id="sidebar">
+        <div class="section">
+            <h3>⚙️ Software Controls</h3>
+            <button class="btn-reload" onclick="document.getElementById('app-frame').reload()">🔄 Refresh Website</button>
+        </div>
+        
+        <div class="section">
+            <h3>🔑 Update Captcha Key</h3>
+            <input type="text" id="apiKey" placeholder="Paste new API key here...">
+            <button onclick="saveKey()">💾 Save Key</button>
+        </div>
+
+        <h3>📊 Live Process & Results</h3>
+        <div id="logs"></div>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+        
+        ipcRenderer.on('server-log', (event, message) => {
+            const logsDiv = document.getElementById('logs');
+            const div = document.createElement('div');
+            div.className = 'log-line';
+            div.textContent = "> " + message;
+            logsDiv.appendChild(div);
+            // Auto scroll to bottom taake latest result hamesha samne rahe
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+        });
+
+        function saveKey() {
+            const key = document.getElementById('apiKey').value;
+            if(key.trim() !== '') {
+                ipcRenderer.send('save-api-key', key);
+                alert("Captcha API Key Successfully Saved! Software ab nayi key use karega.");
+            } else {
+                alert("Please enter a valid key!");
+            }
+        }
+    </script>
+</body>
+</html>
